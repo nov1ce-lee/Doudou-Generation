@@ -26,6 +26,7 @@ interface PixelCanvasProps {
   onToggleFullscreen: () => void
   onShowSymbolsChange: (s: boolean) => void
   onShowGridChange: (s: boolean) => void
+  onCellSizeChange: (s: number) => void
 }
 
 const KEY_MAP: Record<string, EditMode> = {
@@ -59,6 +60,7 @@ export default function PixelCanvas({
   onToggleFullscreen,
   onShowSymbolsChange,
   onShowGridChange,
+  onCellSizeChange,
 }: PixelCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -142,10 +144,10 @@ export default function PixelCanvas({
       const canvas = canvasRef.current
       if (!canvas || !pixelGrid) return null
       const rect = canvas.getBoundingClientRect()
-      const logicalW = pixelGrid.width * cellSize
-      const logicalH = pixelGrid.height * cellSize
-      const scaleX = logicalW / rect.width
-      const scaleY = logicalH / rect.height
+      const totalW = pixelGrid.width * cellSize + labelMargin
+      const totalH = pixelGrid.height * cellSize + labelMargin
+      const scaleX = totalW / rect.width
+      const scaleY = totalH / rect.height
       const gx = Math.floor(((clientX - rect.left) * scaleX - labelMargin - offsetX) / cellSize)
       const gy = Math.floor(((clientY - rect.top) * scaleY - labelMargin - offsetY) / cellSize)
       if (gx < 0 || gx >= pixelGrid.width || gy < 0 || gy >= pixelGrid.height) return null
@@ -248,6 +250,34 @@ export default function PixelCanvas({
     },
     [pixelGrid, selectedColor, editMode, onSinglePaint, screenToGrid]
   )
+
+  const handleWheel = useCallback(
+    (e: WheelEvent) => {
+      const wrapper = containerRef.current
+      if (!wrapper || !pixelGrid) return
+      const rect = wrapper.getBoundingClientRect()
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        return
+      }
+      e.preventDefault()
+      const delta = e.deltaY > 0 ? -1 : 1
+      const newSize = Math.max(4, Math.min(40, cellSize + delta))
+      onCellSizeChange(newSize)
+    },
+    [pixelGrid, cellSize, onCellSizeChange]
+  )
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    el.addEventListener('wheel', handleWheel, { passive: false })
+    return () => el.removeEventListener('wheel', handleWheel)
+  }, [handleWheel])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

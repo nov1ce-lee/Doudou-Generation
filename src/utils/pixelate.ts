@@ -189,7 +189,8 @@ export function buildPixelGrid(
   canvas.width = targetWidth
   canvas.height = targetHeight
   const ctx = canvas.getContext('2d')!
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'medium'
   ctx.drawImage(source, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight)
   const imageData = ctx.getImageData(0, 0, targetWidth, targetHeight)
 
@@ -246,23 +247,6 @@ export function renderPixelGridToCanvas(
         ctx.strokeRect(offsetX + x * cellSize, offsetY + y * cellSize, cellSize, cellSize)
       }
 
-      if (showHeavyGrid && (x + 1) % 5 === 0 && x < width - 1) {
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)'
-        ctx.lineWidth = 1.5
-        ctx.beginPath()
-        ctx.moveTo(offsetX + (x + 1) * cellSize + 0.5, offsetY)
-        ctx.lineTo(offsetX + (x + 1) * cellSize + 0.5, offsetY + height * cellSize)
-        ctx.stroke()
-      }
-      if (showHeavyGrid && (y + 1) % 5 === 0 && y < height - 1) {
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)'
-        ctx.lineWidth = 1.5
-        ctx.beginPath()
-        ctx.moveTo(offsetX, offsetY + (y + 1) * cellSize + 0.5)
-        ctx.lineTo(offsetX + width * cellSize, offsetY + (y + 1) * cellSize + 0.5)
-        ctx.stroke()
-      }
-
       if (showSymbols && cellSize >= 16) {
         ctx.fillStyle = getContrastColor(cell.r, cell.g, cell.b)
         ctx.font = `${Math.max(8, cellSize * 0.4)}px sans-serif`
@@ -275,6 +259,23 @@ export function renderPixelGridToCanvas(
           offsetY + y * cellSize + cellSize / 2,
         )
       }
+    }
+  }
+
+  if (showHeavyGrid) {
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)'
+    ctx.lineWidth = 1
+    for (let x = 5; x < width; x += 5) {
+      ctx.beginPath()
+      ctx.moveTo(offsetX + x * cellSize, offsetY)
+      ctx.lineTo(offsetX + x * cellSize, offsetY + height * cellSize)
+      ctx.stroke()
+    }
+    for (let y = 5; y < height; y += 5) {
+      ctx.beginPath()
+      ctx.moveTo(offsetX, offsetY + y * cellSize)
+      ctx.lineTo(offsetX + width * cellSize, offsetY + y * cellSize)
+      ctx.stroke()
     }
   }
 

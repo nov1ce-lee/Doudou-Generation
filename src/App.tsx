@@ -363,6 +363,7 @@ export default function App() {
             onToggleFullscreen={toggleFullscreen}
             onShowSymbolsChange={setShowSymbols}
             onShowGridChange={setShowGrid}
+            onCellSizeChange={setCellSize}
           />
         </section>
       </main>

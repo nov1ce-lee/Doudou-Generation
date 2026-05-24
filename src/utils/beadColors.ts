@@ -57,11 +57,6 @@ export const BEAD_COLORS: BeadColor[] = [
   { name: '酒红', hex: '#880E4F', rgb: [136, 14, 79] },
 ]
 
-function rgbToLinear(v: number): number {
-  const s = v / 255
-  return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
-}
-
 export function findClosestBeadColor(
   r: number,
   g: number,
@@ -71,20 +66,12 @@ export function findClosestBeadColor(
   let minDist = Infinity
   let closest = palette[0]
 
-  const lr = rgbToLinear(r)
-  const lg = rgbToLinear(g)
-  const lb = rgbToLinear(b)
-
   for (const color of palette) {
-    const clr = rgbToLinear(color.rgb[0])
-    const clg = rgbToLinear(color.rgb[1])
-    const clb = rgbToLinear(color.rgb[2])
+    const dr = r - color.rgb[0]
+    const dg = g - color.rgb[1]
+    const db = b - color.rgb[2]
 
-    const dr = lr - clr
-    const dg = lg - clg
-    const db = lb - clb
-
-    const dist = 0.299 * dr * dr + 0.587 * dg * dg + 0.114 * db * db
+    const dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db
     if (dist < minDist) {
       minDist = dist
       closest = color
